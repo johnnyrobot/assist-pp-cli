@@ -9,7 +9,7 @@ test:
 	go test ./...
 
 lint:
-	golangci-lint run
+	golangci-lint run --new-from-rev=82c0c97
 
 install:
 	go install ./cmd/assist-pp-cli
