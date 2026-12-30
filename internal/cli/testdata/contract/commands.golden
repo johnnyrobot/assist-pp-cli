@@ -1,0 +1,148 @@
+cmd assist-pp-cli | aliases= | hidden=false
+  flag --agent - bool default="false" hidden=false
+  flag --allow-partial-failure - bool default="false" hidden=false
+  flag --compact - bool default="false" hidden=false
+  flag --config - string default="" hidden=false
+  flag --csv - bool default="false" hidden=false
+  flag --data-source - string default="auto" hidden=false
+  flag --deliver - string default="" hidden=false
+  flag --dry-run - bool default="false" hidden=false
+  flag --home - string default="" hidden=false
+  flag --human-friendly - bool default="false" hidden=false
+  flag --json - bool default="false" hidden=false
+  flag --max-age - duration default="30m0s" hidden=false
+  flag --no-cache - bool default="false" hidden=false
+  flag --no-color - bool default="false" hidden=false
+  flag --no-input - bool default="false" hidden=false
+  flag --no-learn - bool default="false" hidden=false
+  flag --plain - bool default="false" hidden=false
+  flag --profile - string default="" hidden=false
+  flag --quiet - bool default="false" hidden=false
+  flag --rate-limit - float64 default="0" hidden=false
+  flag --select - string default="" hidden=false
+  flag --timeout - duration default="1m0s" hidden=false
+  flag --yes - bool default="false" hidden=false
+cmd assist-pp-cli academic-years | aliases= | hidden=false
+cmd assist-pp-cli advisor | aliases= | hidden=false
+cmd assist-pp-cli advisor agreements | aliases= | hidden=false
+  flag --receiving - string default="" hidden=false
+  flag --sending - string default="" hidden=false
+  flag --types - string default="" hidden=false
+  flag --year - string default="" hidden=false
+cmd assist-pp-cli agent-context | aliases= | hidden=false
+  flag --pretty - bool default="false" hidden=false
+cmd assist-pp-cli agreements | aliases= | hidden=false
+cmd assist-pp-cli agreements categories | aliases= | hidden=false
+cmd assist-pp-cli agreements diff | aliases= | hidden=false
+cmd assist-pp-cli agreements get | aliases= | hidden=false
+  flag --key - string default="" hidden=false
+cmd assist-pp-cli agreements institutions | aliases= | hidden=false
+cmd assist-pp-cli agreements list | aliases= | hidden=false
+  flag --types - string default="" hidden=false
+cmd assist-pp-cli doctor | aliases= | hidden=false
+  flag --fail-on - string default="" hidden=false
+cmd assist-pp-cli feedback | aliases= | hidden=false
+  flag --send - bool default="false" hidden=false
+  flag --stdin - bool default="false" hidden=false
+cmd assist-pp-cli feedback list | aliases= | hidden=false
+  flag --limit - int default="20" hidden=false
+cmd assist-pp-cli institutions | aliases= | hidden=false
+cmd assist-pp-cli learnings | aliases= | hidden=false
+cmd assist-pp-cli learnings candidates | aliases= | hidden=false
+  flag --class - string default="" hidden=false
+  flag --db - string default="" hidden=false
+  flag --limit - int default="0" hidden=false
+  flag --status - string default="open" hidden=false
+cmd assist-pp-cli learnings confirm | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+cmd assist-pp-cli learnings forget | aliases= | hidden=false
+  flag --action - string default="" hidden=false
+  flag --all - bool default="false" hidden=false
+  flag --db - string default="" hidden=false
+  flag --resource - string default="" hidden=false
+cmd assist-pp-cli learnings list | aliases= | hidden=false
+  flag --action - string default="" hidden=false
+  flag --db - string default="" hidden=false
+  flag --limit - int default="200" hidden=false
+  flag --min-confidence - int default="0" hidden=false
+  flag --query - string default="" hidden=false
+  flag --resource - string default="" hidden=false
+  flag --source - string default="" hidden=false
+  flag --warnings - bool default="false" hidden=false
+cmd assist-pp-cli learnings purge | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --tombstones - bool default="false" hidden=false
+cmd assist-pp-cli learnings reject | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+cmd assist-pp-cli learnings stats | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+cmd assist-pp-cli playbook | aliases= | hidden=false
+cmd assist-pp-cli playbook amend | aliases= | hidden=false
+  flag --add-note - string default="" hidden=false
+  flag --db - string default="" hidden=false
+  flag --query - string default="" hidden=false
+cmd assist-pp-cli playbook list | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+cmd assist-pp-cli profile | aliases= | hidden=false
+cmd assist-pp-cli profile delete | aliases= | hidden=false
+cmd assist-pp-cli profile list | aliases= | hidden=false
+cmd assist-pp-cli profile save | aliases= | hidden=false
+  flag --description - string default="" hidden=false
+cmd assist-pp-cli profile show | aliases= | hidden=false
+cmd assist-pp-cli profile use | aliases= | hidden=false
+cmd assist-pp-cli recall | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --debug-mismatches - bool default="false" hidden=false
+  flag --limit - int default="10" hidden=false
+  flag --min-confidence - int default="1" hidden=false
+cmd assist-pp-cli resolve | aliases= | hidden=false
+cmd assist-pp-cli resolve institution | aliases= | hidden=false
+  flag --year - string default="" hidden=false
+cmd assist-pp-cli settings | aliases= | hidden=false
+cmd assist-pp-cli teach | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --no-validate - bool default="false" hidden=false
+  flag --notes - string default="" hidden=false
+  flag --playbook-file - string default="" hidden=false
+  flag --playbook-json - string default="" hidden=false
+  flag --playbook-notes - string default="" hidden=false
+  flag --playbook-notes-file - string default="" hidden=false
+  flag --query - string default="" hidden=false
+  flag --quiet - bool default="true" hidden=false
+  flag --resource - stringSlice default="[]" hidden=false
+  flag --resource-type - string default="" hidden=false
+  flag --venue - string default="" hidden=false
+cmd assist-pp-cli teach-lookup | aliases= | hidden=false
+  flag --canonical - string default="" hidden=false
+  flag --db - string default="" hidden=false
+  flag --kind - string default="" hidden=false
+  flag --value - string default="" hidden=false
+cmd assist-pp-cli teach-pattern | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --entity-kind - string default="" hidden=false
+  flag --query-template - string default="" hidden=false
+  flag --resource-template - string default="" hidden=false
+  flag --resource-type - string default="" hidden=false
+  flag --strategy - string default="" hidden=false
+  flag --venue - string default="" hidden=false
+cmd assist-pp-cli teach-playbook | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --notes - string default="" hidden=false
+  flag --notes-file - string default="" hidden=false
+  flag --playbook-file - string default="" hidden=false
+  flag --playbook-json - string default="" hidden=false
+  flag --query - string default="" hidden=false
+cmd assist-pp-cli transferability | aliases= | hidden=false
+cmd assist-pp-cli transferability categories | aliases= | hidden=false
+cmd assist-pp-cli transferability courses | aliases= | hidden=false
+cmd assist-pp-cli transferability years | aliases= | hidden=false
+  flag --list-type - string default="" hidden=false
+cmd assist-pp-cli version | aliases= | hidden=false
+cmd assist-pp-cli which | aliases= | hidden=false
+  flag --limit - int default="3" hidden=false
+cmd assist-pp-cli workflow | aliases= | hidden=false
+cmd assist-pp-cli workflow archive | aliases= | hidden=false
+  flag --db - string default="" hidden=false
+  flag --full - bool default="false" hidden=false
+cmd assist-pp-cli workflow status | aliases= | hidden=false
+  flag --db - string default="" hidden=false
