@@ -8,6 +8,8 @@ No API key, account, or licensed API access is required. The client starts an an
 
 `assist-pp-cli` is all you need. The separate `assist-pp-mcp` server is only for chat apps that can't run shell commands.
 
+This code was printed once by CLI Printing Press 4.28.0 and is now maintained by hand.
+
 ### Go install
 
 Requires Go 1.26.5 or newer:
