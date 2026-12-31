@@ -20,13 +20,6 @@ type syncHintState struct {
 	lastSynced time.Time
 }
 
-func maybeEmitSyncHints(cmd *cobra.Command, db *store.Store, resourceType string, maxAge time.Duration) {
-	if cmd == nil {
-		return
-	}
-	emitSyncHints(cmd.ErrOrStderr(), db, resourceType, maxAge)
-}
-
 func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge time.Duration) {
 	state, err := readSyncHintState(db, resourceType)
 	if err != nil || w == nil {

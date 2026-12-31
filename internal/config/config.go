@@ -189,14 +189,6 @@ func parseConfigData(data []byte, cfg *Config, path string, owner string) error 
 	cfg.configOwner = owner
 	return nil
 }
-func FileHasCredentialFields(path string) (bool, error) {
-	var cfg Config
-	if err := readConfigFile(path, &cfg, "credential probe"); err != nil {
-		return false, err
-	}
-	return cfg.hasCredentialFields(), nil
-}
-
 func (c *Config) AuthHeader() string {
 	if c.AuthHeaderVal != "" {
 		return c.AuthHeaderVal
@@ -399,13 +391,6 @@ func (c *Config) ClearTokens() error {
 		return err
 	}
 	return c.save()
-}
-
-func (c *Config) markEnvOverride(field string) {
-	if c.envOverrides == nil {
-		c.envOverrides = map[string]bool{}
-	}
-	c.envOverrides[field] = true
 }
 
 // cloneStringMap returns an independent copy of m (nil stays nil). The fileConfig

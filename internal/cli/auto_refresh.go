@@ -148,34 +148,6 @@ func emitCacheRefreshFailedEvent(resources []string, err error) {
 	}
 }
 
-// ensureFreshForResources lets hand-authored commands participate in the same
-// freshness hook as generated resource commands. Custom commands should call
-// this before reading from the store, then use wrapWithProvenance for JSON
-// output if they want meta.freshness.
-func ensureFreshForResources(ctx context.Context, flags *rootFlags, resources ...string) cliutil.FreshnessMeta {
-	meta := autoRefreshIfStale(ctx, flags, resources)
-	flags.freshnessMeta = meta
-	return meta
-}
-
-// ensureFreshForCommand looks up a registered command path in
-// readCommandResources and applies the same freshness hook used by root
-// pre-run. commandPath must match cobra.CommandPath(), including the binary
-// name. It returns skipped metadata for unregistered commands.
-func ensureFreshForCommand(ctx context.Context, flags *rootFlags, commandPath string) cliutil.FreshnessMeta {
-	resources, ok := readCommandResources[commandPath]
-	if !ok {
-		meta := cliutil.FreshnessMeta{
-			Decision: "skipped",
-			Reason:   "unregistered_command",
-			Source:   flags.dataSource,
-		}
-		flags.freshnessMeta = meta
-		return meta
-	}
-	return ensureFreshForResources(ctx, flags, resources...)
-}
-
 // runAutoRefresh invokes the API-backed refresh path for the stale resources.
 // Phase 3 will split this into share-vs-API based on cliutil.Decision; today
 // we always go to the API with a tight page budget (maxPages=1), matching

@@ -835,10 +835,3 @@ func (s *Store) Apply(ctx context.Context, query string, ap Applier) (ApplyResul
 
 	return result, nil
 }
-
-// MarshalLearnings returns the JSON envelope shape used by both
-// `learnings list` and the `recall` command for --agent output. Keeps
-// the JSON shape decoupled from any cobra-level types.
-func MarshalLearnings(rows []LearningRow) ([]byte, error) {
-	return json.Marshal(rows)
-}

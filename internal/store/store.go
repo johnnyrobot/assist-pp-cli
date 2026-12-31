@@ -2634,26 +2634,6 @@ var (
 	cascadeJunctions = map[string][]CascadeJunction{}
 )
 
-// RegisterCascadeJunction records a junction to clean when rows of resourceType
-// are reconciled away. Used for runtime-created junctions (e.g. module_issues)
-// that the generated schema does not declare.
-//
-// Registration is idempotent: re-registering the same (Table, FKColumn) for a
-// resourceType is a no-op. The registry is a process-global with no removal path
-// (registrations happen once at startup in the generated binary); dedupe keeps a
-// repeated init() or a test that re-registers across sub-tests from accumulating
-// duplicate cascades.
-func RegisterCascadeJunction(resourceType string, j CascadeJunction) {
-	cascadeMu.Lock()
-	defer cascadeMu.Unlock()
-	for _, existing := range cascadeJunctions[resourceType] {
-		if existing == j {
-			return
-		}
-	}
-	cascadeJunctions[resourceType] = append(cascadeJunctions[resourceType], j)
-}
-
 // CascadeJunctionsFor returns the registered cascade junctions for resourceType.
 func CascadeJunctionsFor(resourceType string) []CascadeJunction {
 	cascadeMu.Lock()

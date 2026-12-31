@@ -39,10 +39,6 @@ func credentialsPath() (string, error) {
 	return filepath.Join(dir, credentialsFileName), nil
 }
 
-func CredentialsFilePath() (string, error) {
-	return credentialsPath()
-}
-
 func LoadCredentials() (*Credentials, bool, error) {
 	path, err := credentialsPath()
 	if err != nil {
@@ -62,14 +58,6 @@ func LoadCredentials() (*Credentials, bool, error) {
 		return nil, false, nil
 	}
 	return &creds, true, nil
-}
-
-func CredentialsFileHasValues() (bool, error) {
-	creds, ok, err := LoadCredentials()
-	if err != nil || !ok {
-		return false, err
-	}
-	return creds.HasValues(), nil
 }
 
 func (c *Credentials) HasValues() bool {

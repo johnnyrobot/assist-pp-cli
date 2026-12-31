@@ -5,7 +5,6 @@ package store
 
 import (
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -441,21 +440,6 @@ func (s *Store) PurgeCandidates(includeTombstones bool) (int64, error) {
 		return 0, fmt.Errorf("purge candidates: %w", err)
 	}
 	return res.RowsAffected()
-}
-
-// candidateFamily resolves the query-family anchor for a candidate:
-// the row column when set, else the payload's query_family field.
-func candidateFamily(row CandidateRow) string {
-	if strings.TrimSpace(row.QueryFamily) != "" {
-		return strings.TrimSpace(row.QueryFamily)
-	}
-	var p struct {
-		QueryFamily string `json:"query_family"`
-	}
-	if err := json.Unmarshal([]byte(row.Payload), &p); err != nil {
-		return ""
-	}
-	return strings.TrimSpace(p.QueryFamily)
 }
 
 const candidateSelectColumns = `SELECT id, class, payload, derivation_signature, sightings, status,
