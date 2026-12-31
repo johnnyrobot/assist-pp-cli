@@ -4,7 +4,6 @@
 package cli
 
 import (
-	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -115,33 +114,6 @@ func attachFreshness(prov DataProvenance, flags *rootFlags) DataProvenance {
 	return prov
 }
 
-// resolveRead dispatches a GET request to either the live API or local store
-// based on the --data-source flag. Returns the response data and provenance metadata.
-//
-// Parameters:
-//   - c: the HTTP client for live API calls
-//   - flags: root flags containing dataSource setting
-//   - resourceType: the store resource type name (e.g., "links", "domains")
-//   - isList: true for list endpoints, false for get-by-ID endpoints
-//   - path: the API path (e.g., "/links" or "/links/abc123")
-//   - params: query parameters for the API call
-//   - headers: per-endpoint required headers (e.g. cal-api-version, Stripe-Version)
-//     baked in by the command template at codegen time. Pass nil when the endpoint
-//     declares no per-endpoint header overrides. Without this parameter, store-backed
-//     reads on per-endpoint-versioned APIs silently get the wrong response shape
-//     (cal-com retro #334 F1).
-func resolveRead(ctx context.Context, c *client.Client, flags *rootFlags, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolveReadWithResponsePath(ctx, c, flags, resourceType, isList, path, params, headers, "", hintWriter)
-}
-
-func resolveReadWithResponsePath(ctx context.Context, c *client.Client, flags *rootFlags, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolveReadWithStrategyAndResponsePath(ctx, c, flags, "auto", resourceType, isList, path, params, headers, responsePath, hintWriter)
-}
-
-func resolveReadWithStrategy(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolveReadWithStrategyAndResponsePath(ctx, c, flags, strategy, resourceType, isList, path, params, headers, "", hintWriter)
-}
-
 func resolveReadWithStrategyAndResponsePath(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
 	return resolveReadWithStrategyResponsePathAndJSONGuard(ctx, c, flags, strategy, resourceType, isList, path, params, headers, responsePath, true, hintWriter)
 }
@@ -203,67 +175,6 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 		}
 		// Network error — try local fallback
 		fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, resourceType, isList, path, params, networkFallbackReason)
-		if fallbackErr != nil {
-			return nil, DataProvenance{}, fmt.Errorf("API unreachable and no local data. Run 'assist-pp-cli workflow archive' to enable offline access.\n\nOriginal error: %w", err)
-		}
-		return fallbackData, attachFreshness(fallbackProv, flags), nil
-	}
-}
-
-// resolvePaginatedRead dispatches a paginated GET request to either the live API
-// or local store. When local, skips pagination and returns all synced data. The
-// headers argument carries per-endpoint required headers; pass nil when the
-// endpoint declares no overrides.
-func resolvePaginatedRead(ctx context.Context, c *client.Client, flags *rootFlags, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam string, defaultPageSize int, nextCursorPath, hasMoreField string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", resourceType, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField, hintWriter)
-}
-
-func resolvePaginatedReadWithStrategy(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam string, defaultPageSize int, nextCursorPath, hasMoreField string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	if err := validateDataSourceStrategy(flags, strategy); err != nil {
-		return nil, DataProvenance{}, err
-	}
-	if strategy == "local" {
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, "strategy_local")
-		return data, attachFreshness(prov, flags), err
-	}
-	if strategy == "live" {
-		data, err := paginatedGet(ctx, c, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField)
-		if err != nil {
-			return nil, DataProvenance{}, err
-		}
-		if err := assertLiveJSONBody(data); err != nil {
-			return nil, DataProvenance{}, err
-		}
-		return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
-	}
-	switch flags.dataSource {
-	case "local":
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, "user_requested")
-		return data, attachFreshness(prov, flags), err
-
-	case "live":
-		data, err := paginatedGet(ctx, c, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField)
-		if err != nil {
-			return nil, DataProvenance{}, err
-		}
-		if err := assertLiveJSONBody(data); err != nil {
-			return nil, DataProvenance{}, err
-		}
-		return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
-
-	default: // "auto"
-		data, err := paginatedGet(ctx, c, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField)
-		if err == nil {
-			if err := assertLiveJSONBody(data); err != nil {
-				return nil, DataProvenance{}, err
-			}
-			writeThroughCache(ctx, resourceType, data)
-			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
-		}
-		if !isNetworkError(err) {
-			return nil, DataProvenance{}, err
-		}
-		fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, networkFallbackReason)
 		if fallbackErr != nil {
 			return nil, DataProvenance{}, fmt.Errorf("API unreachable and no local data. Run 'assist-pp-cli workflow archive' to enable offline access.\n\nOriginal error: %w", err)
 		}
@@ -484,100 +395,6 @@ func decodeWriteThroughArray(raw json.RawMessage) ([]json.RawMessage, bool) {
 
 func isRawJSONNull(raw json.RawMessage) bool {
 	return strings.TrimSpace(string(raw)) == "null"
-}
-
-func writeMutationResponseToStore(ctx context.Context, resourceType string, data json.RawMessage, responsePath string) {
-	items := mutationResponseEntityItems(resourceType, data, responsePath)
-	if len(items) == 0 {
-		return
-	}
-
-	db, err := store.OpenWithContext(ctx, defaultDBPath("assist-pp-cli"))
-	if err != nil {
-		return
-	}
-	defer db.Close()
-
-	_, _, _ = db.UpsertBatch(resourceType, items)
-}
-
-func mutationResponseEntityItems(resourceType string, data json.RawMessage, responsePath string) []json.RawMessage {
-	if responsePath != "" {
-		if pathData, ok := responsePayloadAtPath(data, responsePath); ok {
-			data = pathData
-		}
-	}
-
-	if items := mutationResponseItemsFromPayload(resourceType, data); len(items) > 0 {
-		return items
-	}
-
-	data = mutationResponsePayload(data)
-	if items := mutationResponseItemsFromPayload(resourceType, data); len(items) > 0 {
-		return items
-	}
-
-	if responsePath == "" {
-		var envelope map[string]json.RawMessage
-		if json.Unmarshal(data, &envelope) == nil {
-			if _, hasStatus := envelope["status"]; !hasStatus {
-				if raw, ok := envelope["data"]; ok {
-					return mutationResponseItemsFromPayload(resourceType, raw)
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-func mutationResponseItemsFromPayload(resourceType string, data json.RawMessage) []json.RawMessage {
-	if len(bytes.TrimSpace(data)) == 0 {
-		return nil
-	}
-
-	var arr []json.RawMessage
-	if json.Unmarshal(data, &arr) == nil {
-		items := make([]json.RawMessage, 0, len(arr))
-		for _, item := range arr {
-			if mutationResponseHasID(resourceType, item) {
-				items = append(items, item)
-			}
-		}
-		return items
-	}
-
-	if mutationResponseHasID(resourceType, data) {
-		return []json.RawMessage{data}
-	}
-	return nil
-}
-
-func mutationResponsePayload(data json.RawMessage) json.RawMessage {
-	var envelope struct {
-		Status string          `json:"status"`
-		Data   json.RawMessage `json:"data"`
-	}
-	if err := json.Unmarshal(data, &envelope); err != nil || envelope.Status == "" || envelope.Data == nil {
-		return data
-	}
-	switch envelope.Status {
-	case "success", "ok", "OK", "Success":
-		return envelope.Data
-	default:
-		return data
-	}
-}
-
-func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
-	var obj map[string]any
-	if err := json.Unmarshal(data, &obj); err != nil || len(obj) == 0 {
-		return false
-	}
-	if synthetic, _ := obj["__pp_verify_synthetic__"].(bool); synthetic {
-		return false
-	}
-	return store.ExtractResourceID(resourceType, obj) != ""
 }
 
 // resolveLocal reads data from the local SQLite store.
