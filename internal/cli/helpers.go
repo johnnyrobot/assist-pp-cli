@@ -273,56 +273,6 @@ type syncUserParams struct {
 	perResource map[string]map[string]string
 }
 
-// parseSyncUserParams parses the repeatable --param key=value,
-// --global-param key=value, and --resource-param resource:key=value flags.
-// Returns usage errors keyed on the specific invalid token so the user
-// sees which entry was rejected.
-func parseSyncUserParams(flatGlobalFlags, resourceParamFlags, trueGlobalFlags []string) (*syncUserParams, error) {
-	flatGlobal, err := parseSyncKVFlags(flatGlobalFlags, "--param")
-	if err != nil {
-		return nil, err
-	}
-	trueGlobal, err := parseSyncKVFlags(trueGlobalFlags, "--global-param")
-	if err != nil {
-		return nil, err
-	}
-	p := &syncUserParams{
-		flatGlobal:  flatGlobal,
-		trueGlobal:  trueGlobal,
-		perResource: map[string]map[string]string{},
-	}
-	for _, spec := range resourceParamFlags {
-		resource, kv, ok := strings.Cut(spec, ":")
-		if !ok || resource == "" {
-			return nil, fmt.Errorf("invalid --resource-param %q: expected resource:key=value", spec)
-		}
-		k, v, ok := strings.Cut(kv, "=")
-		if !ok || k == "" {
-			return nil, fmt.Errorf("invalid --resource-param %q: expected resource:key=value", spec)
-		}
-		if p.perResource[resource] == nil {
-			p.perResource[resource] = map[string]string{}
-		}
-		p.perResource[resource][k] = v
-	}
-	return p, nil
-}
-
-// parseSyncKVFlags parses a slice of "key=value" tokens into a map. The
-// flagName label flows into the usage error so a malformed entry tells
-// the user which flag was at fault.
-func parseSyncKVFlags(flags []string, flagName string) (map[string]string, error) {
-	out := map[string]string{}
-	for _, kv := range flags {
-		k, v, ok := strings.Cut(kv, "=")
-		if !ok || k == "" {
-			return nil, fmt.Errorf("invalid %s %q: expected key=value", flagName, kv)
-		}
-		out[k] = v
-	}
-	return out, nil
-}
-
 // applyTo merges user params into the request map. Called after
 // spec-derived params (cursor, since, page-size, dates) so user flags can
 // override them. isDependent=true skips flatGlobal (--param), which
@@ -343,32 +293,6 @@ func (p *syncUserParams) applyTo(resource string, params map[string]string, isDe
 	for k, v := range p.perResource[resource] {
 		params[k] = v
 	}
-}
-
-// validateResourceNames returns a usage-shaped error when any --resource-param
-// key targets a resource not in known. Without this check a typo
-// (e.g. --resource-param chanels:mine=true) is a silent no-op: the param
-// never matches a real resource and sync proceeds with missing rows.
-func (p *syncUserParams) validateResourceNames(known []string) error {
-	if p == nil || len(p.perResource) == 0 {
-		return nil
-	}
-	set := make(map[string]struct{}, len(known))
-	for _, r := range known {
-		set[r] = struct{}{}
-	}
-	var unknown []string
-	for r := range p.perResource {
-		if _, ok := set[r]; !ok {
-			unknown = append(unknown, r)
-		}
-	}
-	if len(unknown) == 0 {
-		return nil
-	}
-	sort.Strings(unknown)
-	return fmt.Errorf("--resource-param references unknown resource(s): %s (known: %s)",
-		strings.Join(unknown, ", "), strings.Join(known, ", "))
 }
 
 // accessDenialPatterns matches API error bodies that indicate the request was
