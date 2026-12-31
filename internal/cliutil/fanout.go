@@ -29,8 +29,3 @@ type FanoutOption func(*fanoutOptions)
 type fanoutOptions struct {
 	concurrency int
 }
-
-// defaultFanoutConcurrency is the worker count when the caller passes no
-// WithConcurrency option. 4 matches the existing sync.go worker-pool idiom
-// and is safe for scraping CLIs where per-host 429 pressure is real.
-const defaultFanoutConcurrency = 4

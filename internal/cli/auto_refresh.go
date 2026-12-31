@@ -15,10 +15,6 @@ import (
 	"github.com/johnnyrobot/assist-pp-cli/internal/store"
 )
 
-// assistScopedAutoRefreshPolicy anchors the deliberate exclusion of scoped
-// catalog resources, which require explicit institution/year parameters.
-const assistScopedAutoRefreshPolicy = true
-
 // readCommandResources maps command paths (`cmd.CommandPath()`) to the
 // resource types those commands read. The auto-refresh hook consults this
 // map to decide whether to refresh the local cache before serving.

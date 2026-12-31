@@ -7,8 +7,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const assistTransferabilityVisibleAtRoot = true
-
 func newTransferabilityCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "transferability",

@@ -7,8 +7,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const assistAgreementsVisibleAtRoot = true
-
 func newAgreementsCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "agreements",

@@ -28,8 +28,6 @@ import (
 
 var As = errors.As
 
-const paginatedGetMaxPages = 100
-
 func formatCLIParamValue(v any) string {
 	if f, ok := v.(float64); ok {
 		return strconv.FormatFloat(f, 'f', -1, 64)
@@ -112,18 +110,6 @@ func authErr(err error) error      { return &cliError{code: 4, err: err} }
 func apiErr(err error) error       { return &cliError{code: 5, err: err} }
 func configErr(err error) error    { return &cliError{code: 10, err: err} }
 func rateLimitErr(err error) error { return &cliError{code: 7, err: err} }
-
-// partialFailureReport describes the structured detection result for a
-// mutate-style response body. Emitted in the envelope under
-// "partial_failure" so machine-readable callers can route per-operation
-// remediation.
-type partialFailureReport struct {
-	Field         string   `json:"field"`
-	Message       string   `json:"message,omitempty"`
-	Code          int      `json:"code,omitempty"`
-	Details       any      `json:"details,omitempty"`
-	ResourceNames []string `json:"resource_names,omitempty"`
-}
 
 // dryRunOK reports whether the command should short-circuit without doing any
 // real work because --dry-run was set. The verify pipeline probes hand-written
@@ -384,11 +370,6 @@ func isSyncAccessWarning(err error) (*accessWarning, bool) {
 	}
 
 	return nil, false
-}
-
-type noopResult struct {
-	Status string `json:"status"`
-	Reason string `json:"reason"`
 }
 
 func writeAPIErrorEnvelope(flags *rootFlags, err error, code int) {
@@ -1290,10 +1271,6 @@ func prioritizeFields(item map[string]any, includeComplex bool) []string {
 	// "BuildingName" → last segment "name" → tier 0... but we want to avoid this.
 	// Solution: exact match on the full lowered name OR suffix segment match,
 	// with a penalty for compound names that have a non-identity prefix.
-	type pattern struct {
-		word string
-		tier int
-	}
 	// Exact matches (full field name, case-insensitive) — highest confidence
 	exactMatches := map[string]int{
 		"id": 0, "name": 0, "title": 0, "slug": 0, "key": 0,

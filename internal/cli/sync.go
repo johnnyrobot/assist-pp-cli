@@ -27,10 +27,6 @@ import (
 // sync still completes for resources that DO have resolvable paths.
 var unresolvedPathKeyRE = regexp.MustCompile(`\{[a-zA-Z_][a-zA-Z0-9_]*\}`)
 
-// assistScopedSyncEnabled anchors ASSIST's path-scoped snapshot and reconcile
-// extensions across force regeneration.
-const assistScopedSyncEnabled = true
-
 // syncResult holds the outcome of syncing a single resource.
 type syncResult struct {
 	Resource string
@@ -1474,11 +1470,6 @@ func flatReconcileDef(resource string) flatReconcileDefT {
 // deletes).
 var resolveTenantID = func() string { return "" }
 
-// parentTenantScopeColumns maps a dependent-parent table to its tenant
-// discriminator column (from x-pp-tenant-scope-column), used to scope dependent
-// fan-out. Empty when no parent is annotated.
-var parentTenantScopeColumns = map[string]string{}
-
 // genericIDFieldFallbacks is the runtime safety net for resources that did
 // NOT receive a templated IDField. API-specific names belong in spec
 // annotations (x-resource-id), not this list. Order matters: vendor
@@ -1550,16 +1541,6 @@ var pageEnvelopeMetadataKeys = map[string]bool{
 	// links shape
 	"next": true, "prev": true, "previous": true, "first": true, "last": true,
 }
-
-// criticalResources is the template-time projection of per-resource Critical
-// (set by the profiler from the spec's path-item x-critical extension). It
-// is consulted at error-aggregation time so a non-critical failure can be
-// downgraded to a sync_warning + exit 0 unless --strict was passed.
-//
-// Includes both flat resources and dependent (parent-child) resources so a
-// failed child sync flagged x-critical: true exits non-zero just like a
-// flat-resource critical failure.
-var criticalResources = map[string]bool{}
 
 // extractID resolves an item's primary-key field. It consults the
 // per-resource templated override first; on miss, it falls through to the
@@ -1710,10 +1691,3 @@ func scalarIDString(value any) string {
 		return ""
 	}
 }
-
-// lookupRefreshEntityFields names the generic identity-bearing JSON
-// fields the lookup-refresh scanner reads from synced resource rows.
-// Deliberately spec-independent: identity fields converge on these
-// names across APIs, and the recorded-miss filter plus per-kind caps
-// keep any over-extraction from mattering.
-var lookupRefreshEntityFields = []string{"name", "title", "display_name", "full_name", "short_name", "label"}
